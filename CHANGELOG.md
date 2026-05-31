@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Add SECURITY.md documenting the read-only behavior profile, the bounded set of paths read, and how to verify the package via provenance attestation. Ships in the published tarball.
+
 ## 0.1.0 — initial public release
 
 First shippable version.
