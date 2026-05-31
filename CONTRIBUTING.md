@@ -61,6 +61,16 @@ These constraints are load-bearing for the tool's trust posture:
 - **No `tools/call`.** Deep mode (`--connect`) calls `tools/list` only. Never invoke a tool.
 - **No silent network.** Enrichments (npm/GitHub lookups) and `--connect` are the only outbound traffic. Anything else needs an explicit opt-in flag.
 - **No black-box scoring.** The scoring formula is in `src/engine/scoring.ts`, documented in `SPEC.md` §6, and reproducible from the report.
+- **No certifying language.** The report never says "verified," "safe," or "trusted." It says "observed," "attested by N signals," "directory-installed" — claims the user can re-check. New `evidence` and `remediation` strings must hold this line; a finding states what was seen, not a verdict on the publisher.
+
+## Maintainer-owned surfaces
+
+Adapters and checks are the contribution sweet spot. Two surfaces change by discussion first (open an issue), not in a drive-by PR, because they define the tool's trust posture rather than extend its coverage:
+
+- the scoring formula (`src/engine/scoring.ts` + `SPEC.md` §6)
+- the trust-language conventions above
+
+Extending ax-ray (a new client, a new check) never requires touching either.
 
 ## Development workflow
 
