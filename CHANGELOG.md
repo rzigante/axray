@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Windows support. All clients that live under an OS app-data directory (Claude Desktop, DXT extensions, Cursor settings, Cline across VS Code-family hosts) now resolve on Windows via `%APPDATA%`; previously they were silently skipped off macOS/Linux.
+- Centralize OS path resolution in `src/discovery/os-paths.ts` (`appConfigDir`) and route all adapters through it, so a new OS is added in one place. Linux now honors `$XDG_CONFIG_HOME`.
+- Fix a path-separator bug in `knownConfigParentDirs()` and a hardcoded macOS path in remediation hints; both now resolve per-OS.
+- `--version` reads from package.json instead of a hardcoded string, so it can no longer drift from the published version.
+
 ## 0.1.1
 
 - Add SECURITY.md documenting the read-only behavior profile, the bounded set of paths read, and how to verify the package via provenance attestation. Ships in the published tarball.

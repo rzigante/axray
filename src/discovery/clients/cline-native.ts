@@ -13,9 +13,9 @@
  */
 
 import { readFile, stat } from "node:fs/promises";
-import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import type { ClientCapability, RuleSpec } from "../../types.js";
+import { appConfigDir } from "../os-paths.js";
 
 const EXTENSION_ID = "saoudrizwan.claude-dev";
 const INSTRUCTIONS_FILE = "cline_custom_instructions.md";
@@ -49,33 +49,17 @@ export async function discoverClineCapabilities(): Promise<
 }
 
 function instructionsPathForHost(host: string): string | undefined {
-  const home = homedir();
-  if (platform() === "darwin") {
-    return join(
-      home,
-      "Library",
-      "Application Support",
-      host,
-      "User",
-      "globalStorage",
-      EXTENSION_ID,
-      "settings",
-      INSTRUCTIONS_FILE,
-    );
-  }
-  if (platform() === "linux") {
-    return join(
-      home,
-      ".config",
-      host,
-      "User",
-      "globalStorage",
-      EXTENSION_ID,
-      "settings",
-      INSTRUCTIONS_FILE,
-    );
-  }
-  return undefined;
+  const base = appConfigDir(host);
+  return base
+    ? join(
+        base,
+        "User",
+        "globalStorage",
+        EXTENSION_ID,
+        "settings",
+        INSTRUCTIONS_FILE,
+      )
+    : undefined;
 }
 
 async function maybeReadRule(path: string): Promise<RuleSpec | undefined> {

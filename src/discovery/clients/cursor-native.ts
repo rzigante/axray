@@ -18,10 +18,10 @@
  */
 
 import { readdir, readFile, stat } from "node:fs/promises";
-import { homedir, platform } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { ClientCapability, RuleSpec } from "../../types.js";
 import { findUp, readJsonIfExists } from "../io.js";
+import { appConfigDir } from "../os-paths.js";
 
 const MAX_RULE_BYTES = 64 * 1024;
 
@@ -41,20 +41,9 @@ export async function discoverCursorCapabilities(opts?: {
 }
 
 async function loadGlobal(): Promise<ClientCapability | undefined> {
-  let path: string | undefined;
-  if (platform() === "darwin") {
-    path = join(
-      homedir(),
-      "Library",
-      "Application Support",
-      "Cursor",
-      "User",
-      "settings.json",
-    );
-  } else if (platform() === "linux") {
-    path = join(homedir(), ".config", "Cursor", "User", "settings.json");
-  }
-  if (!path) return undefined;
+  const base = appConfigDir("Cursor");
+  if (!base) return undefined;
+  const path = join(base, "User", "settings.json");
 
   const loaded = await readJsonIfExists(path);
   if (!loaded) return undefined;

@@ -9,6 +9,8 @@
  * Used by the `--how-to-fix` renderer in cli.ts.
  */
 
+import { join } from "node:path";
+import { appConfigDir } from "../discovery/os-paths.js";
 import type { Finding, ServerSpec } from "../types.js";
 import { findSaferModeHints, type SaferModeHint } from "./safer-mode-hints.js";
 import { TEMPLATES, type RemediationTemplate } from "./templates.js";
@@ -47,7 +49,11 @@ function collectVariables(
     if (server.configPath) v.configPath = server.configPath;
     if (server.packageHints?.npm) v.npmName = server.packageHints.npm;
     if (server.scope?.startsWith("extension:")) {
-      v.extensionDir = `~/Library/Application Support/Claude/Claude Extensions/${server.scope.slice("extension:".length)}`;
+      const extId = server.scope.slice("extension:".length);
+      const base = appConfigDir("Claude");
+      v.extensionDir = base
+        ? join(base, "Claude Extensions", extId)
+        : `~/Library/Application Support/Claude/Claude Extensions/${extId}`;
     }
   }
   // Rules-file checks (CC1) carry the rule path in evidence; pull it out.

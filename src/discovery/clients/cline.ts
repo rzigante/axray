@@ -18,11 +18,11 @@
  * feed the capability pipeline, not the server pipeline.
  */
 
-import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import type { ServerSpec } from "../../types.js";
 import { parseMcpServersBlock } from "../common.js";
 import { readJsonIfExists } from "../io.js";
+import { appConfigDir } from "../os-paths.js";
 
 const EXTENSION_ID = "saoudrizwan.claude-dev";
 const MCP_FILE = "cline_mcp_settings.json";
@@ -56,31 +56,8 @@ export async function discoverClineServers(): Promise<ServerSpec[]> {
 }
 
 function mcpPathForHost(host: string): string | undefined {
-  const home = homedir();
-  if (platform() === "darwin") {
-    return join(
-      home,
-      "Library",
-      "Application Support",
-      host,
-      "User",
-      "globalStorage",
-      EXTENSION_ID,
-      "settings",
-      MCP_FILE,
-    );
-  }
-  if (platform() === "linux") {
-    return join(
-      home,
-      ".config",
-      host,
-      "User",
-      "globalStorage",
-      EXTENSION_ID,
-      "settings",
-      MCP_FILE,
-    );
-  }
-  return undefined;
+  const base = appConfigDir(host);
+  return base
+    ? join(base, "User", "globalStorage", EXTENSION_ID, "settings", MCP_FILE)
+    : undefined;
 }

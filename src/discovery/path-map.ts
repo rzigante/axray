@@ -13,8 +13,10 @@
  * here and one adapter, then re-run the tests. That's the contract.
  */
 
-import { homedir, platform } from "node:os";
-import { join } from "node:path";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { appConfigDir } from "./os-paths.js";
 
 export type PathClient =
   | "claude-desktop"
@@ -39,16 +41,8 @@ function home(): string {
   return homedir();
 }
 
-function macOsAppSupport(name: string): () => string | undefined {
-  return () => {
-    if (platform() === "darwin") {
-      return join(home(), "Library", "Application Support", name);
-    }
-    if (platform() === "linux") {
-      return join(home(), ".config", name);
-    }
-    return undefined;
-  };
+function appSupport(name: string): () => string | undefined {
+  return () => appConfigDir(name);
 }
 
 export const KNOWN_PATHS: KnownPath[] = [
@@ -59,7 +53,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "mcp",
     kind: "file",
     resolve: () => {
-      const base = macOsAppSupport("Claude")();
+      const base = appSupport("Claude")();
       return base ? join(base, "claude_desktop_config.json") : undefined;
     },
   },
@@ -69,7 +63,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "extensions",
     kind: "file",
     resolve: () => {
-      const base = macOsAppSupport("Claude")();
+      const base = appSupport("Claude")();
       return base ? join(base, "extensions-installations.json") : undefined;
     },
   },
@@ -79,7 +73,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "extensions",
     kind: "file",
     resolve: () => {
-      const base = macOsAppSupport("Claude")();
+      const base = appSupport("Claude")();
       return base ? join(base, "extensions-blocklist.json") : undefined;
     },
   },
@@ -89,7 +83,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "extensions",
     kind: "directory",
     resolve: () => {
-      const base = macOsAppSupport("Claude")();
+      const base = appSupport("Claude")();
       return base ? join(base, "Claude Extensions") : undefined;
     },
   },
@@ -99,7 +93,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "extensions",
     kind: "directory",
     resolve: () => {
-      const base = macOsAppSupport("Claude")();
+      const base = appSupport("Claude")();
       return base ? join(base, "Claude Extensions Settings") : undefined;
     },
   },
@@ -136,7 +130,7 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "capabilities",
     kind: "file",
     resolve: () => {
-      const base = macOsAppSupport("Cursor")();
+      const base = appSupport("Cursor")();
       return base ? join(base, "User", "settings.json") : undefined;
     },
   },
@@ -161,7 +155,7 @@ export const KNOWN_PATHS: KnownPath[] = [
       feeds: "mcp" as const,
       kind: "file" as const,
       resolve: () => {
-        const base = macOsAppSupport(host)();
+        const base = appSupport(host)();
         return base
           ? join(
               base,
@@ -180,7 +174,7 @@ export const KNOWN_PATHS: KnownPath[] = [
       feeds: "capabilities" as const,
       kind: "file" as const,
       resolve: () => {
-        const base = macOsAppSupport(host)();
+        const base = appSupport(host)();
         return base
           ? join(
               base,
@@ -226,7 +220,7 @@ export function knownConfigParentDirs(): string[] {
       out.add(resolved);
     } else {
       // file → its parent
-      out.add(resolved.slice(0, resolved.lastIndexOf("/")));
+      out.add(dirname(resolved));
     }
   }
   return [...out];

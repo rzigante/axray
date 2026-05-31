@@ -1,8 +1,8 @@
-import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import type { ServerSpec, ToolInfo } from "../../types.js";
 import { parseMcpServersBlock } from "../common.js";
 import { readJsonIfExists } from "../io.js";
+import { appConfigDir } from "../os-paths.js";
 import {
   discoverClaudeDesktopExtensions,
   type ClaudeDesktopExtDiscovery,
@@ -70,20 +70,8 @@ export async function discoverClaudeDesktopDxtIndex(): Promise<
 }
 
 function legacyConfigPath(): string | undefined {
-  const home = homedir();
-  if (platform() === "darwin") {
-    return join(
-      home,
-      "Library",
-      "Application Support",
-      "Claude",
-      "claude_desktop_config.json",
-    );
-  }
-  if (platform() === "linux") {
-    return join(home, ".config", "Claude", "claude_desktop_config.json");
-  }
-  return undefined;
+  const base = appConfigDir("Claude");
+  return base ? join(base, "claude_desktop_config.json") : undefined;
 }
 
 export type { ClaudeDesktopExtDiscovery };

@@ -9,6 +9,9 @@
  * good" + "see what's risky" in one screen.
  */
 
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import pc from "picocolors";
 import { discoverServers, discoverManifestTools } from "./discovery/index.js";
@@ -30,12 +33,22 @@ import type {
 
 const program = new Command();
 
+const pkgVersion = (() => {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "package.json");
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { version?: string };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+})();
+
 program
   .name("ax-ray")
   .description(
     "See what your AI agents can actually do — and find the tools worth trusting.",
   )
-  .version("0.1.0");
+  .version(pkgVersion);
 
 interface ScanOpts {
   connect: boolean;
