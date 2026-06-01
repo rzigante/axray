@@ -49,7 +49,7 @@ verified"* — never *"verified publisher."*
 
 interface ServerSpec {
   name: string;
-  source: "claude-desktop" | "cursor" | "claude-code" | "committed-repo" | string;
+  source: "claude-desktop" | "cursor" | "claude-code" | "cline" | "continue" | "zed" | "committed-repo" | string;
   transport: "stdio" | "sse" | "http";
   command?: string; args?: string[]; env?: Record<string, string>; // stdio
   url?: string;                                                    // remote
@@ -113,7 +113,9 @@ function analyze(
 | **Claude Desktop**                  | `~/Library/Application Support/Claude/claude_desktop_config.json` · `~/.config/Claude/…` | `mcpServers` |
 | **Cursor**                          | `~/.cursor/mcp.json` + `<project>/.cursor/mcp.json`                                      | `mcpServers` |
 | **Claude Code**                     | `~/.claude.json` + project `.mcp.json`                                                   | `mcpServers` |
-| Windsurf · VS Code/Cline · Continue | *(fast-follow)*                                                                          | varies       |
+| **Cline**                           | VS Code-family `cline_mcp_settings.json` files                                           | `mcpServers` |
+| **Continue**                        | `~/.continue/config.json`                                                                | `mcpServers` |
+| **Zed**                             | `~/.config/zed/settings.json`                                                            | `context_servers` |
 
 Windows paths are fast-follow. Each entry normalizes to `ServerSpec`.
 
@@ -300,4 +302,3 @@ S6 check is the only place v0.1 references this file**, as an *info-level
 - The canned hijack illustration ("see the attack").
 - Active red-team mode (consented destructive exercise).
 - Tier-3 manifest verification (S6 currently just notes absence).
-

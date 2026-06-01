@@ -23,7 +23,8 @@ export type PathClient =
   | "claude-code"
   | "cursor"
   | "cline"
-  | "continue";
+  | "continue"
+  | "zed";
 
 export interface KnownPath {
   client: PathClient;
@@ -203,6 +204,15 @@ export const KNOWN_PATHS: KnownPath[] = [
     feeds: "capabilities",
     kind: "directory",
     resolve: () => join(home(), ".continue", "rules"),
+  },
+
+  // ── Zed ─────────────────────────────────────────────────────────
+  {
+    client: "zed",
+    label: "settings.json context_servers",
+    feeds: "mcp",
+    kind: "file",
+    resolve: () => join(home(), ".config", "zed", "settings.json"),
   },
 ];
 

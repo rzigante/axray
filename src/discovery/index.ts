@@ -13,13 +13,15 @@ import {
 import { discoverClineServers } from "./clients/cline.js";
 import { discoverContinueServers } from "./clients/continue.js";
 import { discoverCursor } from "./clients/cursor.js";
+import { discoverZedServers } from "./clients/zed.js";
 
 export type DiscoveryClient =
   | "claude-desktop"
   | "cursor"
   | "claude-code"
   | "cline"
-  | "continue";
+  | "continue"
+  | "zed";
 
 export interface DiscoveryOptions {
   /** Defaults to all v0.1 clients. */
@@ -34,6 +36,7 @@ const ALL: readonly DiscoveryClient[] = [
   "claude-code",
   "cline",
   "continue",
+  "zed",
 ];
 
 export async function discoverServers(
@@ -59,6 +62,9 @@ export async function discoverServers(
   }
   if (want.has("continue")) {
     out.push(...(await discoverContinueServers()));
+  }
+  if (want.has("zed")) {
+    out.push(...(await discoverZedServers()));
   }
   return out;
 }

@@ -10,7 +10,7 @@ npx ax-ray
 
 `ax-ray` discovers the MCP servers and agent-client capability surfaces
 configured on your machine — Claude Desktop (legacy + DXT extensions),
-Cursor, Claude Code, Cline, Continue — introspects them **read-only**,
+Cursor, Claude Code, Cline, Continue, Zed — introspects them **read-only**,
 and shows you the real picture: what's risky, what's well-attested, and
 what concrete change would narrow the surface.
 
