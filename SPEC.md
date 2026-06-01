@@ -112,8 +112,9 @@ function analyze(
 | ----------------------------------- | ---------------------------------------------------------------------------------------- | ------------ |
 | **Claude Desktop**                  | `~/Library/Application Support/Claude/claude_desktop_config.json` · `~/.config/Claude/…` | `mcpServers` |
 | **Cursor**                          | `~/.cursor/mcp.json` + `<project>/.cursor/mcp.json`                                      | `mcpServers` |
+| **VS Code native MCP**              | `<app config>/User/mcp.json` + `<project>/.vscode/mcp.json`                              | `servers` |
 | **Claude Code**                     | `~/.claude.json` + project `.mcp.json`                                                   | `mcpServers` |
-| Windsurf · VS Code/Cline · Continue | *(fast-follow)*                                                                          | varies       |
+| Windsurf · other MCP clients        | *(fast-follow)*                                                                          | varies       |
 
 Windows paths are fast-follow. Each entry normalizes to `ServerSpec`.
 
@@ -300,4 +301,3 @@ S6 check is the only place v0.1 references this file**, as an *info-level
 - The canned hijack illustration ("see the attack").
 - Active red-team mode (consented destructive exercise).
 - Tier-3 manifest verification (S6 currently just notes absence).
-

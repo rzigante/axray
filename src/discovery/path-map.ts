@@ -23,7 +23,8 @@ export type PathClient =
   | "claude-code"
   | "cursor"
   | "cline"
-  | "continue";
+  | "continue"
+  | "vscode";
 
 export interface KnownPath {
   client: PathClient;
@@ -204,6 +205,20 @@ export const KNOWN_PATHS: KnownPath[] = [
     kind: "directory",
     resolve: () => join(home(), ".continue", "rules"),
   },
+
+  // ── VS Code native MCP ──────────────────────────────────────────
+  ...(["Code", "Code - Insiders", "VSCodium"] as const).map<KnownPath>(
+    (host) => ({
+      client: "vscode" as const,
+      label: `native MCP config @ ${host}`,
+      feeds: "mcp" as const,
+      kind: "file" as const,
+      resolve: () => {
+        const base = appSupport(host)();
+        return base ? join(base, "User", "mcp.json") : undefined;
+      },
+    }),
+  ),
 ];
 
 /**
