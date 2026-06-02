@@ -49,7 +49,7 @@ verified"* — never *"verified publisher."*
 
 interface ServerSpec {
   name: string;
-  source: "claude-desktop" | "cursor" | "claude-code" | "committed-repo" | string;
+  source: "claude-desktop" | "cursor" | "claude-code" | "cline" | "continue" | "zed" | "committed-repo" | string;
   transport: "stdio" | "sse" | "http";
   command?: string; args?: string[]; env?: Record<string, string>; // stdio
   url?: string;                                                    // remote
@@ -114,6 +114,9 @@ function analyze(
 | **Cursor**                          | `~/.cursor/mcp.json` + `<project>/.cursor/mcp.json`                                      | `mcpServers` |
 | **VS Code native MCP**              | `<app config>/User/mcp.json` + `<project>/.vscode/mcp.json`                              | `servers` |
 | **Claude Code**                     | `~/.claude.json` + project `.mcp.json`                                                   | `mcpServers` |
+| **Cline**                           | VS Code-family `cline_mcp_settings.json` files                                           | `mcpServers` |
+| **Continue**                        | `~/.continue/config.json`                                                                | `mcpServers` |
+| **Zed**                             | `~/.config/zed/settings.json`                                                            | `context_servers` |
 | Windsurf · other MCP clients        | *(fast-follow)*                                                                          | varies       |
 
 Windows paths are fast-follow. Each entry normalizes to `ServerSpec`.

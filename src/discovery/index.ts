@@ -14,6 +14,7 @@ import { discoverClineServers } from "./clients/cline.js";
 import { discoverContinueServers } from "./clients/continue.js";
 import { discoverCursor } from "./clients/cursor.js";
 import { discoverVsCode } from "./clients/vscode.js";
+import { discoverZedServers } from "./clients/zed.js";
 
 export type DiscoveryClient =
   | "claude-desktop"
@@ -21,7 +22,8 @@ export type DiscoveryClient =
   | "claude-code"
   | "cline"
   | "continue"
-  | "vscode";
+  | "vscode"
+  | "zed";
 
 export interface DiscoveryOptions {
   /** Defaults to all v0.1 clients. */
@@ -37,6 +39,7 @@ const ALL: readonly DiscoveryClient[] = [
   "cline",
   "continue",
   "vscode",
+  "zed",
 ];
 
 export async function discoverServers(
@@ -67,6 +70,9 @@ export async function discoverServers(
     const vscodeOpts: { projectRoot?: string } = {};
     if (opts.projectRoot !== undefined) vscodeOpts.projectRoot = opts.projectRoot;
     out.push(...(await discoverVsCode(vscodeOpts)));
+  }
+  if (want.has("zed")) {
+    out.push(...(await discoverZedServers()));
   }
   return out;
 }

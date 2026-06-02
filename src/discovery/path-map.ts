@@ -24,7 +24,8 @@ export type PathClient =
   | "cursor"
   | "cline"
   | "continue"
-  | "vscode";
+  | "vscode"
+  | "zed";
 
 export interface KnownPath {
   client: PathClient;
@@ -219,6 +220,15 @@ export const KNOWN_PATHS: KnownPath[] = [
       },
     }),
   ),
+
+  // ── Zed ─────────────────────────────────────────────────────────
+  {
+    client: "zed",
+    label: "settings.json context_servers",
+    feeds: "mcp",
+    kind: "file",
+    resolve: () => join(home(), ".config", "zed", "settings.json"),
+  },
 ];
 
 /**
