@@ -67,6 +67,7 @@ const CLIENT_MATRIX: { id: string; label: string }[] = [
   { id: "claude-code", label: "Claude Code" },
   { id: "cline", label: "Cline (VS Code ext)" },
   { id: "continue", label: "Continue.dev" },
+  { id: "zed", label: "Zed" },
 ];
 
 const CHECK_CATALOG: { group: string; items: [string, string][] }[] = [

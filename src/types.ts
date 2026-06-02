@@ -16,6 +16,7 @@ export type SourceClient =
   | "claude-code"
   | "cline"
   | "continue"
+  | "zed"
   | "committed-repo"
   | (string & {});
 
