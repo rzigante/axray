@@ -15,7 +15,12 @@ export interface LoadedJson {
   perms: string;
 }
 
-/** Read + parse a JSON file. Returns undefined if missing or unparseable. */
+/**
+ * Read + parse a JSON file, tolerating JSONC (comments + trailing commas).
+ * Returns undefined if missing or unparseable. JSONC is a superset of JSON, so
+ * strict JSON files are unaffected — this is required for clients like Zed and
+ * VS Code whose config files ship with comments by default.
+ */
 export async function readJsonIfExists(
   path: string,
 ): Promise<LoadedJson | undefined> {
@@ -29,10 +34,77 @@ export async function readJsonIfExists(
     return undefined;
   }
   try {
-    return { data: JSON.parse(text) as unknown, perms };
+    return { data: JSON.parse(stripJsonc(text)) as unknown, perms };
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Strip `//` and `/* *​/` comments and trailing commas from JSONC, leaving
+ * valid JSON. String-aware: comment markers, commas, and braces *inside* string
+ * literals (e.g. URLs like `https://…`) are preserved. No dependency — we keep
+ * the read-only scanner's footprint small.
+ */
+export function stripJsonc(input: string): string {
+  // Pass 1 — remove comments, ignoring anything inside a string.
+  let s = "";
+  let inStr = false;
+  for (let i = 0; i < input.length; i++) {
+    const c = input[i];
+    const next = input[i + 1];
+    if (inStr) {
+      s += c;
+      if (c === "\\") {
+        s += next ?? "";
+        i++;
+      } else if (c === '"') {
+        inStr = false;
+      }
+      continue;
+    }
+    if (c === '"') {
+      inStr = true;
+      s += c;
+    } else if (c === "/" && next === "/") {
+      i += 2;
+      while (i < input.length && input[i] !== "\n") i++;
+    } else if (c === "/" && next === "*") {
+      i += 2;
+      while (i < input.length && !(input[i] === "*" && input[i + 1] === "/")) i++;
+      i++; // skip the closing '/'
+    } else {
+      s += c;
+    }
+  }
+  // Pass 2 — drop trailing commas before } or ], again string-aware.
+  let out = "";
+  inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      out += c;
+      if (c === "\\") {
+        out += s[i + 1] ?? "";
+        i++;
+      } else if (c === '"') {
+        inStr = false;
+      }
+      continue;
+    }
+    if (c === '"') {
+      inStr = true;
+      out += c;
+    } else if (c === ",") {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j]!)) j++;
+      if (s[j] === "}" || s[j] === "]") continue; // trailing comma → drop
+      out += c;
+    } else {
+      out += c;
+    }
+  }
+  return out;
 }
 
 /**

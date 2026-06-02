@@ -48,6 +48,31 @@ describe("Zed MCP discovery", () => {
     assert.equal(out[1]!.url, "https://example.com/mcp");
   });
 
+  it("parses the nested command-object shape (Zed custom servers)", () => {
+    const out = parseZedContextServersBlock(
+      {
+        context_servers: {
+          postgres: {
+            source: "custom",
+            command: {
+              path: "npx",
+              args: ["-y", "@modelcontextprotocol/server-postgres"],
+              env: { PGHOST: "localhost", PORT: 5432 },
+            },
+          },
+        },
+      },
+      { configPath: "/home/me/.config/zed/settings.json" },
+    );
+
+    assert.equal(out.length, 1);
+    assert.equal(out[0]!.transport, "stdio");
+    assert.equal(out[0]!.command, "npx");
+    assert.deepEqual(out[0]!.args, ["-y", "@modelcontextprotocol/server-postgres"]);
+    assert.deepEqual(out[0]!.env, { PGHOST: "localhost" });
+    assert.equal(out[0]!.packageHints?.npm, "@modelcontextprotocol/server-postgres");
+  });
+
   it("returns empty for missing or invalid context_servers", () => {
     assert.deepEqual(
       parseZedContextServersBlock({}, { configPath: "/tmp/settings.json" }),

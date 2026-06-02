@@ -36,18 +36,25 @@ export function parseZedContextServersBlock(
     if (!isObject(value)) continue;
 
     const url = typeof value["url"] === "string" ? value["url"] : undefined;
-    const command =
-      typeof value["command"] === "string" ? value["command"] : undefined;
-    const args = Array.isArray(value["args"])
-      ? value["args"].filter((a): a is string => typeof a === "string")
-      : undefined;
-    const env = isObject(value["env"])
-      ? (Object.fromEntries(
-          Object.entries(value["env"]).filter(
-            ([, v]) => typeof v === "string",
-          ),
-        ) as Record<string, string>)
-      : undefined;
+
+    // Zed custom servers nest the launcher as a `command` OBJECT —
+    // `{ path, args, env }`. Older/flat configs put `command` (string) +
+    // `args`/`env` at the entry level. Handle both.
+    const rawCmd = value["command"];
+    let command: string | undefined;
+    let args: string[] | undefined;
+    let env: Record<string, string> | undefined;
+
+    if (isObject(rawCmd)) {
+      command = typeof rawCmd["path"] === "string" ? rawCmd["path"] : undefined;
+      args = toStringArray(rawCmd["args"]);
+      env = toStringEnv(rawCmd["env"]);
+    } else if (typeof rawCmd === "string") {
+      command = rawCmd;
+    }
+    // Fall back to entry-level args/env when not provided in the command object.
+    if (args === undefined) args = toStringArray(value["args"]);
+    if (env === undefined) env = toStringEnv(value["env"]);
 
     const spec: ServerSpec = {
       name,
@@ -75,4 +82,18 @@ export function parseZedContextServersBlock(
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function toStringArray(v: unknown): string[] | undefined {
+  return Array.isArray(v)
+    ? v.filter((a): a is string => typeof a === "string")
+    : undefined;
+}
+
+function toStringEnv(v: unknown): Record<string, string> | undefined {
+  return isObject(v)
+    ? (Object.fromEntries(
+        Object.entries(v).filter(([, val]) => typeof val === "string"),
+      ) as Record<string, string>)
+    : undefined;
 }
